@@ -54,15 +54,22 @@ M.post_all_which = which
 WHICH_WORDS = {resell = 'Resell', arbitrage = 'Arbitrage', other = 'Your other items'}
 local WHICH_ORDER = {'resell', 'arbitrage', 'other'}
 
--- the units of a lot planned for a house, and what one cost (results.cost over the lot's units)
-local function planned_here(lots, house)
-    local units, lost = 0, 0
+-- Units of the held lots planned for this house, split by their original Deals choice.
+-- A price key can contain purchases from more than one Deals session/route; using only
+-- summary.plan.as can hide the whole stack when its largest lot has another route.
+local function planned_here(lots, house, choices)
+    local units, lost, by_choice = 0, 0, {resell = 0, arbitrage = 0}
     for _, lot in ipairs(lots.lots) do
         if lot.plan.sell == house then
-            units, lost = units + lot.units, lost + (lot.lost or 0)
+            local as = lot.plan.as == 'arbitrage' and 'arbitrage' or 'resell'
+            if choices[as] then
+                units = units + lot.units
+                lost = lost + (lot.lost or 0)
+                by_choice[as] = by_choice[as] + lot.units
+            end
         end
     end
-    return units, lost
+    return units, lost, by_choice
 end
 
 -- The rows at the house open, in the bag list's order, and what was left out: {rows, left = {houses = {[house] = n},
@@ -75,18 +82,16 @@ function M.queue_rows()
     for _, record in ipairs(in_order(sell_inventory())) do
         if record.count > 0 then
             local lots = held.summary(record.key)
-            local units, lost = 0, 0
+            local units, lost, by_choice = 0, 0, {resell = 0, arbitrage = 0}
             if lots then
-                units, lost = planned_here(lots, house)
+                units, lost, by_choice = planned_here(lots, house, w)
             end
             if lots and units > 0 then
-                local as = lots.plan.as == 'arbitrage' and 'arbitrage' or 'resell'
-                if w[as] then
-                    -- (0.11.1) lost: the deposits its postings that came back lost, the share of what this row posts
-                    local count = min(units, record.count)
-                    tinsert(rows, {key = record.key, record = record, count = count, as = as, known_as = lots.plan.as ~= nil,
-                        paid = lots.paid, lots = lots, lost = lost > 0 and floor(lost * count / units + .5) or nil})
-                end
+                local as = by_choice.arbitrage > by_choice.resell and 'arbitrage' or 'resell'
+                -- (0.11.1) lost: the deposits its postings that came back lost, the share of what this row posts
+                local count = min(units, record.count)
+                tinsert(rows, {key = record.key, record = record, count = count, as = as, known_as = true,
+                    paid = lots.paid, lots = lots, lost = lost > 0 and floor(lost * count / units + .5) or nil})
             elseif lots then
                 local plan = lots.plan
                 if plan.sell then
