@@ -1350,14 +1350,14 @@ function deposit_amount()
     return amount
 end
 
--- The price a selection posts at: a listing the player picked, 2% under it (core/post_price.lua; your own matched); a price
+-- The price a selection posts at: a listing the player picked, one copper under it; a price
 -- worked out (rules.lua, picked_price), the usual price, the cheapest other ending or one typed, as it is. Until 0.11.3 a
 -- listing was matched, or a step under in Undercut mode.
 function M.selection_price(selection)
     if selection.auto or selection.historical_value or selection.other_ending or selection.own then
         return selection.unit_price
     end
-    return round_price((post_price.of(selection.unit_price)))
+    return max(1, selection.unit_price - 1)
 end
 
 function quantity_update(maximize_count)
@@ -1491,7 +1491,7 @@ function M.auto_price_of(item, stack_size)
     local key = item.key
     -- Trade Prince: bait passed over (rules.lua, cheapest_listing; history.bait_line)
     local cheapest, bait = cheapest_listing(buyout_records[key], prices.bait_known(key, item.item_id))
-    local selection = picked_price(cheapest, stack_size, item)
+    local selection = M.picked_price(cheapest, stack_size, item)
     if not selection and other_lowest[key] then
         selection = {other_ending = true, stack_size = stack_size, unit_price = other_lowest[key]}
     end
@@ -1503,7 +1503,7 @@ function M.auto_pick_price()
         return
     end
     auto_price_key = nil
-    local selection, bait = auto_price_of(selected_item, stack_size_input:GetNumber())
+    local selection, bait = M.auto_price_of(selected_item, stack_size_input:GetNumber())
     if selection then
         set_buyout_selection(selection)
         set_bid_selection()
@@ -1520,7 +1520,12 @@ function M.apply_undercut()
         return
     end
     auto_price_key = selected_item.key
-    auto_pick_price()
+    if listings_ready[selected_item.key] then
+        M.auto_pick_price()
+    else
+        -- Keep the request armed; refresh_entries reads the listings and auto_pick_price applies it when they arrive.
+        refresh_entries()
+    end
     refresh = true
 end
 
