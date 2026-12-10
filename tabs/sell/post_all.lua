@@ -132,7 +132,7 @@ function M.row_figures(row)
                 f.lowest = not f.lowest and listed.price or min(f.lowest, listed.price)
             end
         end
-        local _, unit_price, _, _, no_price = post_figures()
+        local _, unit_price, _, _, no_price = sell.post_figures()
         f.price = not no_price and unit_price or nil
     elseif listings_ready[key] then
         -- its own listings, read ahead: the price the Sell tab's own rules start from (auto_price_of)
@@ -240,7 +240,7 @@ function M.queue_post_now()
     if reason then
         return nil, reason
     end
-    local count, unit_price, _, _, no_price = post_figures()
+    local count, unit_price, _, _, no_price = sell.post_figures()
     if no_price or count <= 0 then
         return nil, 'Type a price to post.'
     end
