@@ -1574,6 +1574,13 @@ local function fit_rows(rt)
     rt:UpdateRows()
 end
 
+-- Refit pooled rows after a movable parent has completed its first layout.
+function methods:RefreshLayout()
+    fit_rows(self)
+    self:ResizeColumns()
+    self:UpdateRows()
+end
+
 -- Change the height of every pooled row without rebuilding the listing.
 function methods:SetRowHeight(height)
     height = max(18, min(36, tonumber(height) or self.ROW_HEIGHT))
