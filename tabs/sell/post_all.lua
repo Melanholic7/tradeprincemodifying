@@ -362,6 +362,7 @@ end
 
 -- The window opened (the Sell tab's Post all): its rows built, the first row's turn, the rest read ahead
 function M.open_post_all()
+    queue.opened_at = GetTime()
     build_post_frame()
     queue.duration = queue.duration or tp.account_data.post_duration or DURATION_24
     queue.rows, queue.left = queue_rows()
@@ -374,7 +375,13 @@ function M.open_post_all()
     read_ahead_soon()
 end
 function M.close_post_all()
-    if post_frame then
+    if post_frame and post_frame:IsShown() then
+        -- If the window disappears immediately, leave the exact caller in chat: tab.CLOSE is
+        -- the only automatic close path, and this stack identifies what switched the tab.
+        if queue.opened_at and GetTime() - queue.opened_at < 2 then
+            local trace = type(debugstack) == 'function' and debugstack(2, 8, 8) or 'Stack trace unavailable.'
+            tp.print('Post all closed within 2 seconds of opening:\n' .. trace)
+        end
         post_frame:Hide()
     end
 end
