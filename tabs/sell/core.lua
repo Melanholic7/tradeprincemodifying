@@ -1492,6 +1492,12 @@ function M.apply_queue_undercut(amount)
     set_unit_buyout_price(amount)
     if not selected_item.commodity and get_unit_start_price() >= amount then
         set_unit_start_price(0)
+        if unit_start_price_input then
+            unit_start_price_input:SetText(money.to_string(0, true, nil, nil, true))
+        end
+    end
+    if unit_buyout_price_input then
+        unit_buyout_price_input:SetText(money.to_string(get_unit_buyout_price(), true, nil, nil, true))
     end
     refresh = true
     return true
