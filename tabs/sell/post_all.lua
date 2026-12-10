@@ -680,7 +680,12 @@ function M.build_post_frame()
         return row and row.record and waiting(row.record.row) and 'Click: post it next, in the Sell tab\'s sheet' or ''
     end
     f.listing = listing
-    local empty = gui.empty_label(panel)
+    -- Keep the empty-state message above the listing frame, whose child rows otherwise cover parent text.
+    local empty_overlay = CreateFrame('Frame', nil, panel)
+    empty_overlay:SetAllPoints(panel)
+    empty_overlay:SetFrameLevel(listing:GetFrameLevel() + 5)
+    empty_overlay:EnableMouse(false)
+    local empty = gui.empty_label(empty_overlay)
     f.empty = empty
     -- the totals and what was left out
     local totals = gui.label(f, gui.ROW_FONT)
@@ -782,7 +787,7 @@ function M.draw_queue()
             f.listing:SetSelectedRecord(record, true)
         end
     end
-    f.empty:SetText(#records == 0 and 'Nothing to post here. What you bought on the Deals tab to sell at this house shows here; Which adds your other items.' or '')
+    f.empty:SetText(#records == 0 and 'Nothing to post at this house. Deals purchases planned for this AH appear here; Which can add your other bag items when their best outlet is this AH.' or '')
     local t = queue_totals(records)
     queue.totals = t
     local label = tp.color.label.enabled
