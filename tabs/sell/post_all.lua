@@ -813,8 +813,13 @@ function M.draw_queue()
     end
     local d = queue.diagnostic or empty
     f.empty:SetText(#records == 0 and format('Nothing to post here. Bags: %d; tracked Deals items: %d; planned for this AH and selected in Which: %d; eligible rows: %d.', d.bags or 0, d.tracked or 0, d.planned or 0, d.selected or 0) or '')
-    local visible_rows = #f.listing.rows
-    local needs_fallback = #records > 0 and (visible_rows == 0 or (f.listing.rowInfo.numDisplayRows or 0) == 0)
+    local rendered_rows = 0
+    for _, row in ipairs(f.listing.rows) do
+        if row:IsShown() and row.record then
+            rendered_rows = rendered_rows + 1
+        end
+    end
+    local needs_fallback = #records > 0 and rendered_rows == 0
     if needs_fallback then
         local lines = {}
         for _, record in ipairs(records) do
