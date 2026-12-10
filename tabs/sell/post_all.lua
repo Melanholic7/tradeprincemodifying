@@ -60,12 +60,15 @@ local WHICH_ORDER = {'resell', 'arbitrage', 'other'}
 local function planned_here(lots, house, choices)
     local units, lost, by_choice = 0, 0, {resell = 0, arbitrage = 0}
     for _, lot in ipairs(lots.lots) do
-        if lot.plan.sell == house then
+        -- Only count units actually in the bags. lot.units also includes bank holdings;
+        -- those must not create or distort a queue row for an item in the bags.
+        local in_bags = lot.bags or 0
+        if in_bags > 0 and lot.plan.sell == house then
             local as = lot.plan.as == 'arbitrage' and 'arbitrage' or 'resell'
             if choices[as] then
-                units = units + lot.units
-                lost = lost + (lot.lost or 0)
-                by_choice[as] = by_choice[as] + lot.units
+                units = units + in_bags
+                lost = lost + (lot.units > 0 and (lot.lost or 0) * in_bags / lot.units or 0)
+                by_choice[as] = by_choice[as] + in_bags
             end
         end
     end
