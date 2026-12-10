@@ -1,5 +1,6 @@
 select(2, ...) 'tp.tabs.sell'
 
+local sell = require 'tp.tabs.sell'
 local tp = require 'tp'
 local gui = require 'tp.gui'
 local money = require 'tp.util.money'
@@ -125,19 +126,24 @@ function M.row_figures(row)
     local f = {}
     local current = selected_item and selected_item.key == key
     if current and listings_ready[key] then
-        f.lowest, f.fresh = (cheapest_listing(sell_listings(key), price_layer.bait_known(key, record.item_id))), true
+        f.lowest, f.fresh = nil, true
+        for _, listed in ipairs(sell.sheet_listings() or empty) do
+            if listed.price and listed.price > 0 and (listed.units or 0) > (listed.own or 0) then
+                f.lowest = not f.lowest and listed.price or min(f.lowest, listed.price)
+            end
+        end
         local _, unit_price, _, _, no_price = post_figures()
         f.price = not no_price and unit_price or nil
     elseif listings_ready[key] then
         -- its own listings, read ahead: the price the Sell tab's own rules start from (auto_price_of)
-        local selection, _, cheapest = M.auto_price_of(record, 1)
+        local selection, _, cheapest = sell.auto_price_of(record, 1)
         f.lowest, f.fresh = cheapest, listings_fresh(key)
-        f.price = selection and M.selection_price(selection) or nil
+        f.price = selection and sell.selection_price(selection) or nil
     else
         -- not read yet: the same rule on what is known without a read (core/post_price.lua, figures: the cheapest in our
         -- data's latest file, what buyers paid, the usual price), in gray
         f.lowest = (post_price.figures(key, record.item_id, outcomes.open_house()))
-        local selection = M.picked_price(f.lowest, 1, record)
+        local selection = sell.picked_price(f.lowest, 1, record)
         f.price = selection and selection.unit_price or nil
     end
     local n = row.count
