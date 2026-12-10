@@ -168,12 +168,12 @@ function M.round(amount)
     return max(s, floor(amount / s) * s)
 end
 
--- The player's floor and ceiling (2026-11-23, the selling loop), shares of the usual price: a price picked by itself
+-- The player's floor (2026-11-23, the selling loop), a share of the usual price: a price picked by itself
 -- from a listing under the floor (someone dumping, a mistake) posts at the floor, one over the ceiling (nobody but a
 -- greedy seller) at the ceiling. A price the player types or clicks is the player's. Settings (Options > AddOns > Trade
 -- Prince > Prices, deals and gear); false is off. The floor on at 50% by default: it stops a dumped or mistaken listing
 -- from pricing yours, and seldom gets in the way of a market that has really moved (half the usual price held 2% under
--- back on 9 of 154 posts and changed nothing: post_price.py, L5, 2026-12-07); the ceiling off until chosen.
+-- back on 9 of 154 posts and changed nothing: post_price.py, L5, 2026-12-07). There is no price ceiling.
 M.FLOOR_CHOICES = {false, 50, 60, 70, 75, 80, 90}
 DEFAULT_FLOOR = 50
 
@@ -194,7 +194,7 @@ function M.ceiling_share()
     return nil
 end
 
--- The price the bounds give instead of candidate, and which set it ('floor' or 'ceiling'); nil when none applies.
+-- The price the floor gives instead of candidate, and whether it set it ('floor'); nil when it does not apply.
 -- usual: the usual price (nil: no floor or ceiling, as for a price that is not a listing's).
 -- No break-even bound since 0.11.4 (the owner, 2026-12-07: "lets remove the "break even" floor, we have to simply follow
 -- the market and move fast, if the price has dropped its better we get rid of that item now, i.e. same rule as
