@@ -214,7 +214,7 @@ function M.bounded(candidate, usual)
 end
 
 -- The price to post at, whole: the rule (of), rounded to the house's step, a price from the cheapest held at UNDER under
--- what buyers paid of late where that is lower (paid), then the bounds (bounded: the floor and ceiling only on a price
+-- what buyers paid of late where that is lower (paid), then the floor (bounded, only on a price
 -- from a listing). Every caller names its price by this, so the Deals tab's resale, the Sell tab's and Post all's price,
 -- the Auctions repost hint and the Ways it pays are one price for one item, a Deals purchase's too, whatever it cost.
 -- Returns the price, which it is ('cheapest', 'paid' or 'usual'), what moved it ('cap': what buyers paid held it under
