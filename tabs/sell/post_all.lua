@@ -704,9 +704,11 @@ function M.build_post_frame()
     local fallback = gui.label(empty_overlay, gui.font_size.medium)
     gui.text_color(fallback, tp.color.label.enabled)
     fallback:SetPoint('TOPLEFT', empty_overlay, 'TOPLEFT', gui.EDGE, -gui.EDGE)
+    fallback:SetPoint('BOTTOMRIGHT', empty_overlay, 'BOTTOMRIGHT', -gui.EDGE, gui.EDGE)
     fallback:SetJustifyH('LEFT')
     fallback:SetJustifyV('TOP')
     fallback:SetWordWrap(true)
+    fallback:Hide()
     f.fallback = fallback
     -- the totals and what was left out
     local totals = gui.label(f, gui.ROW_FONT)
