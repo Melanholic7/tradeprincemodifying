@@ -995,7 +995,7 @@ local function price_fact(selection)
     elseif selection.own then
         return fact(label('Same as your own listing at ') .. money.to_string(selection.unit_price, true), label('Same as your own listing'))
     end
-    local picked = post_price.under_words() .. ' the listing you picked'
+    local picked = '1 copper under the listing you picked'
     return fact(label(picked .. ' (') .. money.to_string(selection.unit_price, true) .. label(')'), label(picked))
 end
 
@@ -1480,8 +1480,8 @@ function M.keep_player_price()
     auto_price_key = nil
 end
 
--- Once an item's listings are in, the price it starts from (rules.lua, picked_price: the one price to post at, 2% under
--- the lower of the cheapest other listing and what buyers paid of late, else 2% under what buyers paid, else the usual
+-- Once an item's listings are in, the price it starts from (rules.lua, picked_price: the one price to post at, one copper
+-- under the cheapest other listing or what buyers paid of late, else the usual
 -- price, then the floor and the ceiling),
 -- so the player can post right away; picking a row or typing a price afterwards still wins. Where none of those gives a
 -- price, the cheapest listing of the item's other endings, said as a suggestion (build 5: "we need to give them a price
