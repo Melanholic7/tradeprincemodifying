@@ -476,7 +476,7 @@ function M.sheet_listings()
     return kept_rows
 end
 
--- A click on a row of For sale now: post 2% under that listing (yours matched: selection_price),
+-- A click on a row of For sale now: post one copper under that listing (yours matched: selection_price),
 -- or, on the price taken already, let go of it (0.10: a click on the price list's row did it)
 local function listing_at(price_each)
     local found
@@ -928,7 +928,7 @@ end
 --               down from (core/own_sales.lua)
 --   tie         another way brings about what posting does (outlets.lua, TIE_SHARE)
 --   bait        the cheapest listing was passed over as bait, so the price is not the lowest shown
---   rule        how the price was chosen: 2% under the cheapest other listing or what buyers pay, a bound, yours
+--   rule        how the price was chosen: one copper under the cheapest other listing or what buyers pay, a bound, yours
 -- Only on mouse over (no rank): what you paid on the Deals tab and the price it named, the hours it sells best, buyout
 -- only. Orange only for caution: break-even and
 -- what did not sell.
@@ -1301,7 +1301,7 @@ function update_item_configuration()
             else
                 -- what the sale brings in; red, with the warning box, when a vendor would pay more. A vendor paying
                 -- more by less than a tenth of it (outlets.lua, about_the_same) is about the same, said so in the gray
-                -- line: the price box moves in steps of that size (2% under a listing, a price rounded to silver) and the
+                -- line: the price box moves in steps of that size (one copper under a listing, a price rounded to silver) and the
                 -- price itself more from one day to the next, and the bag's pill and the note under the price call
                 -- such a gap a tie. The red box said "Vendor pays more" over a copper until 0.10.0 (the roadmap's 0.7,
                 -- item 8).
