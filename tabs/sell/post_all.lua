@@ -261,15 +261,19 @@ end
 -- Skip (the link): the row whose turn it is is passed over, and the next takes its turn
 -- The batch button is available only after every unfinished row has a fresh, complete listings read.
 function M.undercut_all_ready()
-    if #queue.rows == 0 then
+    if #queue.rows == 0 or queue.posting then
         return false
     end
+    local pending = 0
     for _, row in ipairs(queue.rows) do
-        if not row.state and not listings_fresh(row.key) then
-            return false
+        if not row.state then
+            pending = pending + 1
+            if not listings_fresh(row.key) then
+                return false
+            end
         end
     end
-    return true
+    return pending > 0
 end
 
 -- Set every unfinished row to one copper below its cheapest competing listing.
