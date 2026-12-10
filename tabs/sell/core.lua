@@ -1697,6 +1697,10 @@ function read_listings(item, background)
                 listings_stopped[item_key] = true
             end
             if shown() then
+                -- Apply the price as soon as the complete listing read is accepted.
+                -- Do not rely only on the periodic frame update: that could leave a
+                -- previous saved price (or zero) in the Sell fields.
+                M.auto_pick_price()
                 refresh = true
                 update_post_done()
             end
