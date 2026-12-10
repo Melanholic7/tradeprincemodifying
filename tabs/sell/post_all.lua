@@ -861,8 +861,6 @@ function M.draw_queue_button()
     if queue.current and waiting(queue.current) then f.skip:Enable() else f.skip:Disable() end
     local state = queue.said and tp.color.orange(queue.said) or not now and why and tp.color.gray(why)
         or tp.color.gray('One click, one post. The next row\'s listings are read again before its turn.')
-    if state ~= shown_state then
-        shown_state = state
-        f.state:SetText(state)
-    end
+    shown_state = state
+    f.state:SetText(state)
 end
