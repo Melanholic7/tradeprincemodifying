@@ -1634,7 +1634,8 @@ local function row_height_button(text, delta, anchor, relative)
 end
 local row_height_minus = row_height_button('−', -2, clear_button)
 local row_height_plus = row_height_button('+', 2, row_height_minus)
--- the round's status, left of the row-height controls, on one line
+-- Bound the status text to the controls' left edge so it cannot draw underneath them.
+status_label:SetWordWrap(false)
 status_label:SetPoint('RIGHT', row_height_plus, 'LEFT', -gui.GROUP_GAP, 0)
 
 -- (a line in the gap between the two rows until 2026-11-26, the second critique's issue 3: the window's own
