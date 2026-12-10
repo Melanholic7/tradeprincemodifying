@@ -47,7 +47,7 @@ function M.picked_price(cheapest, stack_size, item)
     end
     -- The 50% floor (and any user-configured ceiling) still applies to prices
     -- derived from an actual competing listing.
-    local unit_price, rule = post_price.bounded({candidate}, basis == 'cheapest' and usual or nil)
+    local unit_price, rule = post_price.bounded({candidate}, basis ~= 'usual' and usual or nil)
     unit_price = unit_price or candidate
     return {auto = true, unit_price = unit_price, candidate = candidate, basis = basis, rule = rule,
         cheapest = cheapest, usual = usual, paid = paid, stack_size = stack_size}
