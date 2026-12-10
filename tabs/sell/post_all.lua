@@ -749,7 +749,8 @@ function M.build_post_frame()
     btn:SetPoint('BOTTOMLEFT', f, 'BOTTOMLEFT', gui.EDGE, gui.GAP + 2)
     btn:SetScript('OnClick', function() queue_click() end)
     gui.hint(btn, 'Post', 'Posts the row its words name, at that price, count and duration: one click, one post. Then the next row\'s listings are read for its turn.')
-    M.queue_button = btn
+    queue_button = btn
+    f.queue_button = btn
     local skip = gui.link(f)
     skip:SetText('Skip')
     skip:fit()
@@ -765,7 +766,7 @@ function M.build_post_frame()
     undercut:SetPoint('LEFT', skip, 'RIGHT', gui.GROUP_GAP, 0)
     undercut:SetScript('OnClick', function() undercut_all() end)
     gui.hint(undercut, 'Undercut all', 'Sets every unfinished row with a competing listing to one copper below that listing. All rows must have fresh listings first; rows with no competitor are left unchanged.')
-    M.undercut_button = undercut
+    f.undercut_button = undercut
     local state = gui.label(f, gui.ROW_FONT)
     gui.text_color(state, tp.color.text.enabled)
     state:SetJustifyH('RIGHT')
@@ -846,15 +847,16 @@ function M.draw_queue_button()
     end
     local f, t = post_frame, queue.totals or empty
     local now, why = queue_post_now()
-    if undercut_all_ready() then M.undercut_button:Enable() else M.undercut_button:Disable() end
-    local btn = queue_button
+    local undercut = f.undercut_button
+    if undercut then
+        if undercut_all_ready() then undercut:Enable() else undercut:Disable() end
+    end
+    local btn = f.queue_button
     btn.said = now
     local text = now and now.text or (queue.current and not waiting(queue.current) or not queue.current) and ((t.n or 0) > 0 and t.done == t.n and 'All posted' or 'Nothing to post')
         or (queue.current and 'Post ' .. (queue.current.record.name or '?'))
-    if text ~= shown_label then
-        shown_label = text
-        btn:SetText(text)
-    end
+    shown_label = text
+    btn:SetText(text)
     if now then btn:Enable() else btn:Disable() end
     if queue.current and waiting(queue.current) then f.skip:Enable() else f.skip:Disable() end
     local state = queue.said and tp.color.orange(queue.said) or not now and why and tp.color.gray(why)
