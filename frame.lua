@@ -119,9 +119,13 @@ function M.set_fullscreen(enabled, force)
 		frame:SetPoint('BOTTOMLEFT', UIParent, 'BOTTOMLEFT', 0, 0)
 		gui.set_size(frame, width, height)
 		frame:SetMovable(false)
+		frame:SetResizable(false)
+		if resize_grip then resize_grip:Hide() end
 	else
 		account_data.fullscreen = false
 		frame:SetMovable(true)
+		frame:SetResizable(true)
+		if resize_grip then resize_grip:Show() end
 		restore_window()
 	end
 end
