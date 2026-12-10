@@ -36,7 +36,7 @@ local al = require 'tp.gui.auction_listing'
 POST_ALL_WIDTH, POST_ALL_HEIGHT = 760, 420 -- (its first size and its least: gui.movable)
 POST_ALL_TITLE = 'Post all'
 
-local queue = {rows = {}, left = {houses = {}, vendor = 0}, duration = nil, current = nil, posting = nil, unticked = {}, said = nil}
+local queue = {rows = {}, left = {houses = {}, vendor = 0}, duration = nil, current = nil, posting = nil, unticked = {}, undercut_prices = {}, said = nil}
 M.post_queue = queue
 post_frame, queue_button = nil, nil
 
@@ -127,6 +127,10 @@ function M.row_figures(row)
         local selection = picked_price(f.lowest, 1, record)
         f.price = selection and selection.unit_price or nil
     end
+    -- A batch undercut is previewed for every non-current row; the current row uses the actual Sell form price.
+    if not current and queue.undercut_prices[key] then
+        f.price = queue.undercut_prices[key]
+    end
     local n = row.count
     if f.price then
         f.after = outcomes.after_cut(f.price * n)
@@ -190,6 +194,9 @@ function M.take_turn(row)
     if not (selected_item and selected_item.key == row.key) then
         select_item(row.key)
     end
+    if queue.undercut_prices[row.key] then
+        apply_queue_undercut(queue.undercut_prices[row.key])
+    end
     fit_turn()
     draw_queue()
     return row
@@ -252,6 +259,48 @@ function M.queue_click()
 end
 
 -- Skip (the link): the row whose turn it is is passed over, and the next takes its turn
+-- The batch button is available only after every unfinished row has a fresh, complete listings read.
+function M.undercut_all_ready()
+    if #queue.rows == 0 then
+        return false
+    end
+    for _, row in ipairs(queue.rows) do
+        if not row.state and not listings_fresh(row.key) then
+            return false
+        end
+    end
+    return true
+end
+
+-- Set every unfinished row to one copper below its cheapest competing listing.
+-- Rows with no competing listing (or a one-copper listing) are left unchanged.
+function M.undercut_all()
+    if not undercut_all_ready() then
+        queue.said = 'Wait until the listings of every row have been read.'
+        draw_queue()
+        return
+    end
+    local changed, unchanged = 0, 0
+    for _, row in ipairs(queue.rows) do
+        if not row.state then
+            local amount = post_all_undercut_price(row.record)
+            if amount then
+                queue.undercut_prices[row.key] = amount
+                changed = changed + 1
+            else
+                queue.undercut_prices[row.key] = nil
+                unchanged = unchanged + 1
+            end
+        end
+    end
+    local current = queue.current
+    if current and queue.undercut_prices[current.key] and selected_item and selected_item.key == current.key then
+        apply_queue_undercut(queue.undercut_prices[current.key])
+    end
+    queue.said = format('Undercut set for %d rows; %d left unchanged (no lower price possible or no competitor).', changed, unchanged)
+    draw_queue()
+end
+
 function M.queue_skip()
     local row = queue.current
     if row and waiting(row) then
@@ -293,6 +342,8 @@ end
 
 -- Refresh: every row's listings read again, the row whose turn it is now, the rest ahead in the queue's order
 function M.queue_refresh()
+    queue.undercut_prices = {}
+    queue.said = nil
     for _, row in ipairs(queue.rows) do
         listings_read_at[row.key] = nil
     end
@@ -366,6 +417,7 @@ function M.open_post_all()
     queue.duration = queue.duration or tp.account_data.post_duration or DURATION_24
     queue.rows, queue.left = queue_rows()
     queue.current, queue.posting, queue.said = nil, nil, nil
+    queue.undercut_prices = {}
     -- (a purchase priced under break-even started unticked until 0.11.4; now it posts as every row does, its loss said:
     -- the owner, 2026-12-07, "if the price has dropped its better we get rid of that item now")
     post_frame:place(function(f) f:SetPoint('TOPLEFT', tp.frame, 'TOPRIGHT', gui.GAP, 0) end)
@@ -702,10 +754,18 @@ function M.build_post_frame()
     skip:SetScript('OnClick', function() queue_skip() end)
     gui.hint(skip, 'Skip', 'Passes over the row whose turn it is; the next takes its turn.')
     f.skip = skip
+    local undercut = gui.button(f)
+    undercut:SetHeight(gui.CONTROL_HEIGHT)
+    undercut:SetWidth(108)
+    undercut:SetText('Undercut all')
+    undercut:SetPoint('LEFT', skip, 'RIGHT', gui.GROUP_GAP, 0)
+    undercut:SetScript('OnClick', function() undercut_all() end)
+    gui.hint(undercut, 'Undercut all', 'Sets every unfinished row with a competing listing to one copper below that listing. All rows must have fresh listings first; rows with no competitor are left unchanged.')
+    M.undercut_button = undercut
     local state = gui.label(f, gui.ROW_FONT)
     gui.text_color(state, tp.color.text.enabled)
     state:SetJustifyH('RIGHT')
-    state:SetPoint('LEFT', skip, 'RIGHT', gui.GROUP_GAP, 0)
+    state:SetPoint('LEFT', undercut, 'RIGHT', gui.GROUP_GAP, 0)
     -- (both points at the button's middle: a point at the window's own RIGHT is its middle, not the foot; it ends left of
     -- the corner's grip, gui.resize_grip)
     state:SetPoint('RIGHT', f, 'BOTTOMRIGHT', -gui.GRIP_ROOM, gui.GAP + 2 + gui.CONTROL_HEIGHT / 2)
@@ -782,6 +842,7 @@ function M.draw_queue_button()
     end
     local f, t = post_frame, queue.totals or empty
     local now, why = queue_post_now()
+    if undercut_all_ready() then M.undercut_button:Enable() else M.undercut_button:Disable() end
     local btn = queue_button
     btn.said = now
     local text = now and now.text or (queue.current and not waiting(queue.current) or not queue.current) and ((t.n or 0) > 0 and t.done == t.n and 'All posted' or 'Nothing to post')
