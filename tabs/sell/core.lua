@@ -1,5 +1,7 @@
 select(2, ...) 'tp.tabs.sell'
 
+-- Keep this file's module table: the loader reuses the global M name for other tabs.
+local sell = M
 local tp = require 'tp'
 local info = require 'tp.util.info'
 local sort_util = require 'tp.util.sort'
@@ -1493,8 +1495,8 @@ end
 function M.auto_price_of(item, stack_size)
     local key = item.key
     -- Trade Prince: bait passed over (rules.lua, cheapest_listing; history.bait_line)
-    local cheapest, bait = M.cheapest_listing(buyout_records[key], prices.bait_known(key, item.item_id))
-    local selection = M.picked_price(cheapest, stack_size, item)
+    local cheapest, bait = sell.cheapest_listing(buyout_records[key], prices.bait_known(key, item.item_id))
+    local selection = sell.picked_price(cheapest, stack_size, item)
     if not selection and other_lowest[key] then
         selection = {other_ending = true, stack_size = stack_size, unit_price = other_lowest[key]}
     end
@@ -1505,19 +1507,19 @@ function M.auto_pick_price()
     if not selected_item or auto_price_key ~= selected_item.key or not listings_ready[selected_item.key] then
         return
     end
-    local selection, bait = M.auto_price_of(selected_item, stack_size_input:GetNumber())
+    local selection, bait = sell.auto_price_of(selected_item, stack_size_input:GetNumber())
     -- If the sell table already has visible competing prices but the grouped
     -- listing reader did not produce a candidate, take the cheapest other row
     -- from the very same data the player sees in "For sale now".
     if not selection then
         local low
-        for _, row in ipairs(M.sheet_listings() or empty) do
+        for _, row in ipairs(sell.sheet_listings() or empty) do
             if row.price and row.price > 0 and (row.units or 0) > (row.own or 0) then
                 low = not low and row.price or min(low, row.price)
             end
         end
         if low then
-            selection = M.picked_price(low, stack_size_input:GetNumber(), selected_item)
+            selection = sell.picked_price(low, stack_size_input:GetNumber(), selected_item)
         end
     end
     if selection then
