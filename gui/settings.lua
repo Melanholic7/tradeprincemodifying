@@ -400,9 +400,6 @@ do
     M.floor_button = rule_row(y, 'Price floor', {'Trade Prince\'s prices never go under this share of the usual price: when ' .. under .. ' is lower, it uses the floor. A price you type is yours.', 'Off: always ' .. under .. '.'},
         'post_floor', post_price.FLOOR_CHOICES, post_price.floor_share, 'When ' .. under .. ' is under it, post at the floor.')
     y = y - ROW - 4
-    M.ceiling_button = rule_row(y, 'Price ceiling', {'Trade Prince\'s prices never go over this share of the usual price: when ' .. under .. ' is higher, it uses the ceiling. A price you type is yours.', 'Off: always ' .. under .. '.'},
-        'post_ceiling', post_price.CEILING_CHOICES, post_price.ceiling_share, 'When ' .. under .. ' is over it, post at the ceiling.')
-    y = y - ROW - 4
     -- 2026-11-25: the Sell tab opens on a Deals purchase once it is in the bags (tabs/sell/core.lua)
     local after_buy = switch_row(y, 'Sell after a Deals purchase', {'A Deals purchase opens the Sell tab once it reaches your bags, priced ' .. post_price.whole_words() .. '. Posting is your click.', 'Off: you open it yourself.'},
         function() return tp.account_data.post_after_buy ~= false end,
