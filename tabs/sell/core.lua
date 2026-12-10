@@ -1482,6 +1482,21 @@ function M.keep_player_price()
     auto_price_key = nil
 end
 
+-- Apply a reviewed Post all undercut to the currently selected item. Keep it as a player price
+-- so the normal automatic picker cannot replace it before posting.
+function M.apply_queue_undercut(amount)
+    if not selected_item or not amount or amount <= 0 then
+        return false
+    end
+    keep_player_price()
+    set_unit_buyout_price(amount)
+    if not selected_item.commodity and get_unit_start_price() >= amount then
+        set_unit_start_price(0)
+    end
+    refresh = true
+    return true
+end
+
 -- Once an item's listings are in, the price it starts from (rules.lua, picked_price: the one price to post at, 2% under
 -- the lower of the cheapest other listing and what buyers paid of late, else 2% under what buyers paid, else the usual
 -- price, then the floor and the ceiling),
@@ -1498,6 +1513,19 @@ function M.auto_price_of(item, stack_size)
         selection = {other_ending = true, stack_size = stack_size, unit_price = other_lowest[key]}
     end
     return selection, bait, cheapest
+end
+
+-- The Post all button's literal one-copper undercut. It needs this item's complete fresh read;
+-- no paid/usual fallback is used when nobody else lists it.
+function M.post_all_undercut_price(item)
+    if not item or not listings_ready[item.key] then
+        return nil
+    end
+    local cheapest = cheapest_listing(buyout_records[item.key], prices.bait_known(item.key, item.item_id))
+    if cheapest and cheapest > 1 then
+        return cheapest - 1, cheapest
+    end
+    return nil, cheapest
 end
 
 function M.auto_pick_price()
