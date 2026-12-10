@@ -789,12 +789,15 @@ function M.draw_queue()
     end
     f.which:SetText(#chosen > 0 and table.concat(chosen, ', ') or 'None')
     f.durations:light()
-    f.age:SetText(listings_age_text())
+    f.age:SetText(listings_age_text() .. format(' · %d rows', f.listing.rowInfo.numDisplayRows or 0))
     local records = {}
     for i, row in ipairs(queue.rows) do
         tinsert(records, queue_record(row, i))
     end
     f.listing:SetDatabase(records)
+    -- The movable Post All frame may finish its first layout after the queue is
+    -- built; explicitly size the pooled table rows once its parent is visible.
+    f.listing:RefreshLayout()
     local current = queue.current
     for _, record in ipairs(records) do
         if record.row == current then
