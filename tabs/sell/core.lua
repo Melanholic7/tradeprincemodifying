@@ -272,7 +272,7 @@ function tab.OPEN()
 end
 
 function tab.CLOSE()
-    close_post_all() -- (0.11: Post all walks this tab)
+    close_post_all('tab close') -- (0.11: Post all walks this tab)
     selected_item = nil
     ClearCursor()
     frame:Hide()
