@@ -9,6 +9,7 @@ local listing = require 'tp.gui.listing'
 local sheet = require 'tp.gui.sheet' -- Trade Prince 0.10: the sheet at full size, beside the bag list
 local item_listing = require 'tp.gui.item_listing'
 local search_tab = require 'tp.tabs.search'
+local sell = require 'tp.tabs.sell'
 
 frame = CreateFrame('Frame', nil, tp.frame)
 frame:SetAllPoints(tp.frame.body)
@@ -590,6 +591,15 @@ do
     label:SetJustifyH('LEFT')
     price_note = label
     price_note_hover = gui.hint_text(label, 'About this price', function() return price_note.detail end)
+
+    -- The automatic price is already one copper below the cheapest listing.
+    -- Keep a visible manual reapply button for when the player has typed or
+    -- selected another price and wants to restore the undercut.
+    local btn = small_button(frame.parameters, 'Undercut -1c', 88, gui.font_size.small)
+    btn:SetHeight(NOTE_LINE + 3)
+    btn:SetScript('OnClick', function() sell.apply_undercut() end)
+    gui.hint(btn, 'Undercut by 1 copper', 'Sets the price to one copper below the cheapest other listing. The 50% floor still applies.')
+    undercut_button = btn
 end
 
 -- the receipt: a label at the form's left and its amount at its right (placed by layout_parameters)
@@ -759,8 +769,10 @@ function M.layout_parameters(commodity)
     -- the note, from the fields' left
     price_note:ClearAllPoints()
     price_note:SetPoint('TOPLEFT', form, 'TOPLEFT', LABEL_W, -y)
-    price_note:SetPoint('TOPRIGHT', form, 'TOPRIGHT', 0, -y)
-    y = y + NOTE_LINE + gui.GAP
+    price_note:SetPoint('TOPRIGHT', undercut_button, 'TOPLEFT', -gui.GAP, -y)
+    undercut_button:ClearAllPoints()
+    undercut_button:SetPoint('TOPRIGHT', form, 'TOPRIGHT', 0, -y - 1)
+    y = y + max(NOTE_LINE, undercut_button:GetHeight()) + gui.GAP
     -- the receipt
     receipt_row(posting_summary, total_summary)
     receipt_row(cut_label, cut_summary)

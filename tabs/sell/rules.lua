@@ -20,11 +20,9 @@ function M.house_prices(key, id)
     return usual, paid
 end
 
--- The price the Sell tab picks by itself for an item (core.lua, auto_price_of; any item: the one picked, or a Post all
--- row before its turn), as a selection: the one price to post at (core/post_price.lua, pick: 2% under the lower of the
--- cheapest other listing just read and what buyers paid of late, else 2% under what buyers paid, else the usual price,
--- at the house open), then the floor and the ceiling (post_price.bounded; they only move a price from a listing). A Deals purchase
--- the same, whatever it cost (0.11.4: what it lost is said beside, rules.lua's note facts). nil when nothing gives one.
+-- The Sell tab and Post all's automatic price: one copper below the cheapest other listing; if none is listed,
+-- one copper below what buyers paid recently; else the usual price. The 50% floor and optional ceiling bound
+-- a price derived from a listing. This is deliberately separate from the shared Deals resale estimate.
 --   unit_price   the price; basis: 'cheapest', 'paid' or 'usual'; candidate: the price before rule moved it
 --   rule         what moved it ('cap': what buyers paid, 'floor' or 'ceiling'), else nil; capped: what buyers paid held it down
 --   cheapest, usual, paid   what it came from; auto: true (a price worked out, posted as it is: core.lua, selection_price)
@@ -34,11 +32,24 @@ end
 function M.picked_price(cheapest, stack_size, item)
     local key, id = item.key, item.item_id
     local usual, paid = house_prices(key, id)
-    local unit_price, basis, rule, candidate, capped = post_price.pick(cheapest, paid, usual)
-    if not unit_price then
+    -- Sell and Post all use a literal one-copper undercut. Do not apply the
+    -- historical 2% reduction or the old 130% paid cap to this posting price.
+    local candidate, basis
+    if cheapest and cheapest > 0 then
+        candidate, basis = max(1, cheapest - 1), 'cheapest'
+    elseif paid and paid > 0 then
+        candidate, basis = max(1, paid - 1), 'paid'
+    elseif usual and usual > 0 then
+        candidate, basis = usual, 'usual'
+    end
+    if not candidate then
         return
     end
-    return {auto = true, unit_price = unit_price, candidate = candidate, basis = basis, rule = rule, capped = capped,
+    -- The 50% floor (and any user-configured ceiling) still applies to prices
+    -- derived from an actual competing listing.
+    local unit_price, rule = post_price.bounded({candidate}, basis == 'cheapest' and usual or nil)
+    unit_price = unit_price or candidate
+    return {auto = true, unit_price = unit_price, candidate = candidate, basis = basis, rule = rule,
         cheapest = cheapest, usual = usual, paid = paid, stack_size = stack_size}
 end
 
@@ -49,14 +60,12 @@ end
 -- from what: "Raised to your floor, 50% of usual; the lowest is 8s 50c (37%)." The share is of the usual
 -- price, as the price's own % of usual beside it.
 local function moved_from(selection)
-    if selection.capped and selection.rule ~= 'cap' then
-        return post_price.paid_words() -- (what buyers paid held it down, then a bound moved it)
-    elseif selection.basis == 'paid' then
-        return post_price.paid_words()
+    if selection.basis == 'paid' then
+        return 'what buyers paid'
     elseif selection.basis == 'usual' then
         return 'the usual price'
     end
-    return post_price.rule_words()
+    return 'the cheapest other listing'
 end
 local function share_of_usual(selection)
     local usual = selection.usual
@@ -64,10 +73,7 @@ local function share_of_usual(selection)
 end
 -- the rule's words: the full one, the short one, and the short one with its bound
 local function moved_words(selection)
-    if selection.rule == 'cap' then
-        local bound = 'Lowered to ' .. post_price.paid_words()
-        return bound, 'Lowered under what buyers pay', bound
-    elseif selection.rule == 'floor' then
+    if selection.rule == 'floor' then
         local bound = format('Raised to your floor, %d%% of usual', post_price.floor_share() or 0)
         return bound, 'Raised to your floor', bound
     end

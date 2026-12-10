@@ -1512,6 +1512,18 @@ function M.auto_pick_price()
     end
 end
 
+-- Reapply the current automatic undercut after the player has edited a price.
+-- If the listings are still being read, auto_pick_price will apply it as soon
+-- as that read completes; otherwise it is applied immediately.
+function M.apply_undercut()
+    if not selected_item then
+        return
+    end
+    auto_price_key = selected_item.key
+    auto_pick_price()
+    refresh = true
+end
+
 -- Trade Prince 0.11.1: an item's listings kept, and the next items' read ahead. The owner, 2026-12-05: "The current selling
 -- experience is a bit jarring because each items needs to load data for a second or two instead of all being loaded in
 -- in bulk when first accessing the sell panel (or maybe you can think of an even better way?)". Until then every pick

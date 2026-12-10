@@ -1615,8 +1615,27 @@ do
         gui.note('Faded while there is nothing to clear.'))
     M.clear_button = btn
 end
--- the round's status, left of Clear, on one line
-status_label:SetPoint('RIGHT', clear_button, 'LEFT', -gui.GROUP_GAP, 0)
+-- Adjustable Deals row height, kept per account.
+local function set_deals_row_height(delta)
+    local height = tp.account_data.sniper_row_height or gui.TABLE_ROW
+    height = tp.bounded(18, 36, height + delta)
+    tp.account_data.sniper_row_height = height
+    listing:SetRowHeight(height)
+end
+local function row_height_button(text, delta, anchor, relative)
+    local btn = gui.button(action_row)
+    gui.set_size(btn, 24, gui.CONTROL_HEIGHT)
+    btn:SetText(text)
+    btn:SetPoint('RIGHT', anchor, 'LEFT', -gui.GROUP_GAP, 0)
+    btn:SetScript('OnClick', function() set_deals_row_height(delta) end)
+    gui.hint(btn, delta > 0 and 'Taller rows' or 'Shorter rows',
+        'Changes the height of rows in Deals. The setting is saved.')
+    return btn
+end
+local row_height_minus = row_height_button('−', -2, clear_button)
+local row_height_plus = row_height_button('+', 2, row_height_minus)
+-- the round's status, left of the row-height controls, on one line
+status_label:SetPoint('RIGHT', row_height_plus, 'LEFT', -gui.GROUP_GAP, 0)
 
 -- (a line in the gap between the two rows until 2026-11-26, the second critique's issue 3: the window's own
 -- row ends in a hairline now, frame.lua, and a tab's two rows go together; the one under them is below)
@@ -1875,7 +1894,7 @@ figures_row = gui.figures(frame, {
     {title = 'Bought today', weight = .85,
         tip = 'What you paid today on the Deals tab, on this realm and faction. Under it: how many units, and how many were Good when bought. What they made: the Results tab.'},
     -- (its value is a name: at the title size, not a figure's, so more of it fits)
-    {title = 'Best now', weight = 1.2, value_size = gui.TEXT_SIZES.title,
+    {title = 'Best now', weight = .72, value_size = gui.TEXT_SIZES.title,
         tip = function()
             local best = drawn.best
             return 'The Good deal whose lot makes the most, after the cut and the deposits likely lost. Under it: its Profit each, lot ("×20") and Trust.'
@@ -2194,6 +2213,7 @@ end
 function tp.event.LOADED()
     margin_input:SetText(tostring((deal_rule.settings())))
     profit_input:SetText(money.to_string(tp.account_data.sniper_profit, nil, true, nil, true))
+    listing:SetRowHeight(tp.account_data.sniper_row_height or gui.TABLE_ROW)
     update_show_button()
     update_scope_controls()
     -- (0.10.0) the gold changed (PLAYER_MONEY: Code, an event of Forever's, tests/forever_api.lua): the Buy column's
