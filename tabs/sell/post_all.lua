@@ -82,17 +82,22 @@ function M.queue_rows()
     local house, here = outcomes.open_house(), outcomes.here_kind()
     local w = which()
     local rows, left = {}, {houses = {}, vendor = 0}
+    local diagnostic = {bags = 0, tracked = 0, planned = 0, selected = 0}
     for _, record in ipairs(in_order(sell_inventory())) do
         if record.count > 0 then
+            diagnostic.bags = diagnostic.bags + 1
             local lots = held.summary(record.key)
             local units, lost, by_choice = 0, 0, {resell = 0, arbitrage = 0}
             if lots then
+                diagnostic.tracked = diagnostic.tracked + 1
                 units, lost, by_choice = planned_here(lots, house, w)
+                if units > 0 then diagnostic.planned = diagnostic.planned + 1 end
             end
             if lots and units > 0 then
                 local as = by_choice.arbitrage > by_choice.resell and 'arbitrage' or 'resell'
                 -- (0.11.1) lost: the deposits its postings that came back lost, the share of what this row posts
                 local count = min(units, record.count)
+                if count > 0 then diagnostic.selected = diagnostic.selected + 1 end
                 tinsert(rows, {key = record.key, record = record, count = count, as = as, known_as = true,
                     paid = lots.paid, lots = lots, lost = lost > 0 and floor(lost * count / units + .5) or nil})
             elseif lots then
@@ -107,7 +112,7 @@ function M.queue_rows()
             end
         end
     end
-    return rows, left
+    return rows, left, diagnostic
 end
 
 -- What a row posts and what that comes to: {price (each), lowest (the cheapest listed now), fresh (both from its own
@@ -331,7 +336,8 @@ end
 -- The rows again as the bags and the lots changed (an item back from the mail, one sold or moved): a row posted or
 -- skipped stays as it was, a waiting one takes its new count, one gone goes, a new one comes at the end
 function M.queue_rebuild()
-    local fresh, left = queue_rows()
+    local fresh, left, diagnostic = queue_rows()
+    queue.diagnostic = diagnostic
     local by_key = {}
     for _, row in ipairs(fresh) do
         by_key[row.key] = row
@@ -373,7 +379,7 @@ function M.open_post_all()
     queue.opened_at = GetTime()
     build_post_frame()
     queue.duration = queue.duration or tp.account_data.post_duration or DURATION_24
-    queue.rows, queue.left = queue_rows()
+    queue.rows, queue.left, queue.diagnostic = queue_rows()
     queue.current, queue.posting, queue.said = nil, nil, nil
     -- (a purchase priced under break-even started unticked until 0.11.4; now it posts as every row does, its loss said:
     -- the owner, 2026-12-07, "if the price has dropped its better we get rid of that item now")
@@ -795,7 +801,8 @@ function M.draw_queue()
             f.listing:SetSelectedRecord(record, true)
         end
     end
-    f.empty:SetText(#records == 0 and 'Nothing to post at this house. Deals purchases planned for this AH appear here; Which can add your other bag items when their best outlet is this AH.' or '')
+    local d = queue.diagnostic or empty
+    f.empty:SetText(#records == 0 and format('Nothing to post here. Bags: %d; tracked Deals items: %d; planned for this AH and selected in Which: %d; eligible rows: %d.', d.bags or 0, d.tracked or 0, d.planned or 0, d.selected or 0) or '')
     local t = queue_totals(records)
     queue.totals = t
     local label = tp.color.label.enabled
