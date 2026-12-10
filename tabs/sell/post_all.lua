@@ -194,7 +194,7 @@ function M.take_turn(row)
     if not (selected_item and selected_item.key == row.key) then
         select_item(row.key)
     end
-    if queue.undercut_prices[row.key] then
+    if selected_item and selected_item.key == row.key and queue.undercut_prices[row.key] then
         apply_queue_undercut(queue.undercut_prices[row.key])
     end
     fit_turn()
