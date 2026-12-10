@@ -1409,6 +1409,9 @@ function update_item(item)
         set_bid_selection()
         set_buyout_selection()
         auto_selection, auto_bait = nil, nil
+        -- Fresh listings are already available: apply the automatic price now,
+        -- instead of leaving the saved/manual price in the fields.
+        M.auto_pick_price()
         read_ahead_soon()
     else
         refresh_entries()
