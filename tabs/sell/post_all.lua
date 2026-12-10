@@ -701,6 +701,13 @@ function M.build_post_frame()
     empty_overlay:EnableMouse(false)
     local empty = gui.empty_label(empty_overlay)
     f.empty = empty
+    local fallback = gui.label(empty_overlay, gui.font_size.medium)
+    gui.text_color(fallback, tp.color.label.enabled)
+    fallback:SetPoint('TOPLEFT', empty_overlay, 'TOPLEFT', gui.EDGE, -gui.EDGE)
+    fallback:SetJustifyH('LEFT')
+    fallback:SetJustifyV('TOP')
+    fallback:SetWordWrap(true)
+    f.fallback = fallback
     -- the totals and what was left out
     local totals = gui.label(f, gui.ROW_FONT)
     totals:SetJustifyH('LEFT')
@@ -789,7 +796,6 @@ function M.draw_queue()
     end
     f.which:SetText(#chosen > 0 and table.concat(chosen, ', ') or 'None')
     f.durations:light()
-    f.age:SetText(listings_age_text() .. format(' · %d rows', f.listing.rowInfo.numDisplayRows or 0))
     local records = {}
     for i, row in ipairs(queue.rows) do
         tinsert(records, queue_record(row, i))
@@ -798,6 +804,7 @@ function M.draw_queue()
     -- The movable Post All frame may finish its first layout after the queue is
     -- built; explicitly size the pooled table rows once its parent is visible.
     f.listing:RefreshLayout()
+    f.age:SetText(listings_age_text() .. format(' · %d rows', f.listing.rowInfo.numDisplayRows or 0))
     local current = queue.current
     for _, record in ipairs(records) do
         if record.row == current then
@@ -806,6 +813,19 @@ function M.draw_queue()
     end
     local d = queue.diagnostic or empty
     f.empty:SetText(#records == 0 and format('Nothing to post here. Bags: %d; tracked Deals items: %d; planned for this AH and selected in Which: %d; eligible rows: %d.', d.bags or 0, d.tracked or 0, d.planned or 0, d.selected or 0) or '')
+    local visible_rows = #f.listing.rows
+    local needs_fallback = #records > 0 and (visible_rows == 0 or (f.listing.rowInfo.numDisplayRows or 0) == 0)
+    if needs_fallback then
+        local lines = {}
+        for _, record in ipairs(records) do
+            tinsert(lines, format('%s ×%d', record.name or ('Item ' .. tostring(record.item_id)), record.row.count))
+        end
+        f.fallback:SetText(table.concat(lines, '\n'))
+        f.fallback:Show()
+    else
+        f.fallback:SetText('')
+        f.fallback:Hide()
+    end
     local t = queue_totals(records)
     queue.totals = t
     local label = tp.color.label.enabled
