@@ -117,14 +117,14 @@ function M.row_figures(row)
         f.price = not no_price and unit_price or nil
     elseif listings_ready[key] then
         -- its own listings, read ahead: the price the Sell tab's own rules start from (auto_price_of)
-        local selection, _, cheapest = auto_price_of(record, 1)
+        local selection, _, cheapest = M.auto_price_of(record, 1)
         f.lowest, f.fresh = cheapest, listings_fresh(key)
-        f.price = selection and selection_price(selection) or nil
+        f.price = selection and M.selection_price(selection) or nil
     else
         -- not read yet: the same rule on what is known without a read (core/post_price.lua, figures: the cheapest in our
         -- data's latest file, what buyers paid, the usual price), in gray
         f.lowest = (post_price.figures(key, record.item_id, outcomes.open_house()))
-        local selection = picked_price(f.lowest, 1, record)
+        local selection = M.picked_price(f.lowest, 1, record)
         f.price = selection and selection.unit_price or nil
     end
     local n = row.count
@@ -716,8 +716,8 @@ function M.build_post_frame()
     undercut:SetPoint('LEFT', skip, 'RIGHT', gui.GROUP_GAP, 0)
     undercut:SetScript('OnClick', function()
         if queue.current and waiting(queue.current) and selected_item and selected_item.key == queue.current.key then
-            apply_undercut()
-            draw_queue()
+            M.apply_undercut()
+            M.draw_queue()
         end
     end)
     gui.hint(undercut, 'Undercut by 1 copper', 'Sets this row to one copper below the cheapest other listing, using the same rule as the Sell sheet. The 50% floor still applies.')
