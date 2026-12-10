@@ -8,7 +8,7 @@ local owned = require 'tp.core.owned' -- Trade Prince: your auctions up, for the
 local held = require 'tp.core.held' -- Trade Prince 0.11: what you hold from the Deals tab, each lot with its plan
 local post_price = require 'tp.core.post_price' -- Trade Prince 0.11.3: the one price to post at
 
--- (the floor and the ceiling that bound the price picked by itself are core/post_price.lua's, bounded, beside the one
+-- (the floor that bounds the price picked by itself is core/post_price.lua's, bounded, beside the one
 -- price to post at, 0.11.3, and so is what buyers paid holding it down since 0.12.0, pick; break-even went in 0.11.4,
 -- post_price.bounded says why)
 
@@ -26,7 +26,7 @@ end
 -- at the house open), then the floor (post_price.bounded; it only moves a price from a listing). A Deals purchase
 -- the same, whatever it cost (0.11.4: what it lost is said beside, rules.lua's note facts). nil when nothing gives one.
 --   unit_price   the price; basis: 'cheapest', 'paid' or 'usual'; candidate: the price before rule moved it
---   rule         what moved it ('cap': what buyers paid, 'floor' or 'ceiling'), else nil; capped: what buyers paid held it down
+--   rule         what moved it ('cap': what buyers paid, or 'floor'), else nil; capped: what buyers paid held it down
 --   cheapest, usual, paid   what it came from; auto: true (a price worked out, posted as it is: core.lua, selection_price)
 -- Until 0.11.3 the cheapest listing was matched (one step under in Undercut mode), a Deals purchase started from the price
 -- its deal named while that was under the cheapest, and nothing was over 1.3 times what buyers paid: the owner,
@@ -71,8 +71,7 @@ local function moved_words(selection)
         local bound = format('Raised to your floor, %d%% of usual', post_price.floor_share() or 0)
         return bound, 'Raised to your floor', bound
     end
-    local bound = format('Lowered to your ceiling, %d%% of usual', post_price.ceiling_share() or 0)
-    return bound, 'Lowered to your ceiling', bound
+    return 'Price adjusted', 'Price adjusted', 'Price adjusted'
 end
 function M.rule_note(selection)
     local label = tp.color.label.enabled
