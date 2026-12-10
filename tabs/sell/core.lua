@@ -1493,7 +1493,7 @@ end
 function M.auto_price_of(item, stack_size)
     local key = item.key
     -- Trade Prince: bait passed over (rules.lua, cheapest_listing; history.bait_line)
-    local cheapest, bait = cheapest_listing(buyout_records[key], prices.bait_known(key, item.item_id))
+    local cheapest, bait = M.cheapest_listing(buyout_records[key], prices.bait_known(key, item.item_id))
     local selection = M.picked_price(cheapest, stack_size, item)
     if not selection and other_lowest[key] then
         selection = {other_ending = true, stack_size = stack_size, unit_price = other_lowest[key]}
@@ -1505,9 +1505,12 @@ function M.auto_pick_price()
     if not selected_item or auto_price_key ~= selected_item.key or not listings_ready[selected_item.key] then
         return
     end
-    auto_price_key = nil
     local selection, bait = M.auto_price_of(selected_item, stack_size_input:GetNumber())
     if selection then
+        -- Disarm only after a real price was found. A completed listing read can
+        -- briefly precede the final records being available; clearing this first
+        -- made the item stay at its saved zero price forever.
+        auto_price_key = nil
         set_buyout_selection(selection)
         set_bid_selection()
         auto_selection, auto_bait = selection, bait
