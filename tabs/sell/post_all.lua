@@ -708,10 +708,24 @@ function M.build_post_frame()
     skip:SetScript('OnClick', function() queue_skip() end)
     gui.hint(skip, 'Skip', 'Passes over the row whose turn it is; the next takes its turn.')
     f.skip = skip
+    -- Reapply the same one-copper undercut as the Sell sheet, for the row whose turn it is.
+    local undercut = gui.button(f)
+    undercut:SetHeight(gui.CONTROL_HEIGHT)
+    undercut:SetText('Undercut -1c')
+    gui.set_tone(undercut, 'read')
+    undercut:SetPoint('LEFT', skip, 'RIGHT', gui.GROUP_GAP, 0)
+    undercut:SetScript('OnClick', function()
+        if queue.current and waiting(queue.current) and selected_item and selected_item.key == queue.current.key then
+            apply_undercut()
+            draw_queue()
+        end
+    end)
+    gui.hint(undercut, 'Undercut by 1 copper', 'Sets this row to one copper below the cheapest other listing, using the same rule as the Sell sheet. The 50% floor still applies.')
+    f.undercut = undercut
     local state = gui.label(f, gui.ROW_FONT)
     gui.text_color(state, tp.color.text.enabled)
     state:SetJustifyH('RIGHT')
-    state:SetPoint('LEFT', skip, 'RIGHT', gui.GROUP_GAP, 0)
+    state:SetPoint('LEFT', undercut, 'RIGHT', gui.GROUP_GAP, 0)
     -- (both points at the button's middle: a point at the window's own RIGHT is its middle, not the foot; it ends left of
     -- the corner's grip, gui.resize_grip)
     state:SetPoint('RIGHT', f, 'BOTTOMRIGHT', -gui.GRIP_ROOM, gui.GAP + 2 + gui.CONTROL_HEIGHT / 2)
@@ -798,6 +812,7 @@ function M.draw_queue_button()
     end
     if now then btn:Enable() else btn:Disable() end
     if queue.current and waiting(queue.current) then f.skip:Enable() else f.skip:Disable() end
+    if queue.current and waiting(queue.current) and selected_item and selected_item.key == queue.current.key then f.undercut:Enable() else f.undercut:Disable() end
     local state = queue.said and tp.color.orange(queue.said) or not now and why and tp.color.gray(why)
         or tp.color.gray('One click, one post. The next row\'s listings are read again before its turn.')
     if state ~= shown_state then
