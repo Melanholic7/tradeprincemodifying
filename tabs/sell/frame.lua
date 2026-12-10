@@ -103,7 +103,7 @@ do
     btn:SetText('Post all')
     btn:SetPoint('LEFT', refresh_button, 'RIGHT', gui.GAP, 0)
     btn:SetScript('OnClick', function()
-        if post_all_active() then close_post_all() else open_post_all() end
+        if post_all_active() then close_post_all('button') else open_post_all() end
     end)
     gui.hint(btn, 'Post all', 'Opens a list of every post to make at this house: your Deals purchases bought to sell here, and your other items if you like. Review it, then one click a post.')
     post_all_button = btn
