@@ -1506,6 +1506,20 @@ function M.auto_pick_price()
         return
     end
     local selection, bait = M.auto_price_of(selected_item, stack_size_input:GetNumber())
+    -- If the sell table already has visible competing prices but the grouped
+    -- listing reader did not produce a candidate, take the cheapest other row
+    -- from the very same data the player sees in "For sale now".
+    if not selection then
+        local low
+        for _, row in ipairs(M.sheet_listings() or empty) do
+            if row.price and row.price > 0 and (row.units or 0) > (row.own or 0) then
+                low = not low and row.price or min(low, row.price)
+            end
+        end
+        if low then
+            selection = M.picked_price(low, stack_size_input:GetNumber(), selected_item)
+        end
+    end
     if selection then
         -- Disarm only after a real price was found. A completed listing read can
         -- briefly precede the final records being available; clearing this first
