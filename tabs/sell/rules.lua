@@ -23,7 +23,7 @@ end
 -- The price the Sell tab picks by itself for an item (core.lua, auto_price_of; any item: the one picked, or a Post all
 -- row before its turn), as a selection: the one price to post at (core/post_price.lua, pick: 2% under the lower of the
 -- cheapest other listing just read and what buyers paid of late, else 2% under what buyers paid, else the usual price,
--- at the house open), then the floor and the ceiling (post_price.bounded; they only move a price from a listing). A Deals purchase
+-- at the house open), then the floor (post_price.bounded; it only moves a price from a listing). A Deals purchase
 -- the same, whatever it cost (0.11.4: what it lost is said beside, rules.lua's note facts). nil when nothing gives one.
 --   unit_price   the price; basis: 'cheapest', 'paid' or 'usual'; candidate: the price before rule moved it
 --   rule         what moved it ('cap': what buyers paid, 'floor' or 'ceiling'), else nil; capped: what buyers paid held it down
