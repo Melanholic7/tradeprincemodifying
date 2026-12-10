@@ -241,15 +241,17 @@ end
 do
 	local bid_selections, buyout_selections = {}, {}
 	function get_bid_selection()
-		return bid_selections[selected_item.key]
+		return selected_item and bid_selections[selected_item.key] or nil
 	end
 	function set_bid_selection(record)
+		if not selected_item then return end
 		bid_selections[selected_item.key] = record
 	end
 	function get_buyout_selection()
-		return buyout_selections[selected_item.key]
+		return selected_item and buyout_selections[selected_item.key] or nil
 	end
 	function set_buyout_selection(record)
+		if not selected_item then return end
 		buyout_selections[selected_item.key] = record
 	end
 end
