@@ -374,11 +374,10 @@ function M.open_post_all()
     queue_next()
     read_ahead_soon()
 end
-function M.close_post_all()
+function M.close_post_all(reason)
     if post_frame and post_frame:IsShown() then
-        -- If the window disappears immediately, leave the exact caller in chat: tab.CLOSE is
-        -- the only automatic close path, and this stack identifies what switched the tab.
-        if queue.opened_at and GetTime() - queue.opened_at < 2 then
+        -- If a tab change closes the window immediately, leave the exact caller in chat.
+        if reason == 'tab close' and queue.opened_at and GetTime() - queue.opened_at < 2 then
             local trace = type(debugstack) == 'function' and debugstack(2, 8, 8) or 'Stack trace unavailable.'
             tp.print('Post all closed within 2 seconds of opening:\n' .. trace)
         end
