@@ -982,11 +982,11 @@ local function price_fact(selection)
     elseif selection.rule then
         return fact(rule_note(selection), unpack(rule_lines(selection))) -- Trade Prince: a bound set it (rules.lua)
     elseif selection.auto and selection.basis == 'cheapest' then
-        local rule = post_price.rule_words()
-        return fact(label(gsub(rule, '^%l', strupper) .. ' (') .. money.to_string(selection.cheapest, true) .. label(')'), label(gsub(rule, '^%l', strupper)),
-            label(post_price.under_words() .. ' the lowest'))
+        local rule = '1 copper under'
+        return fact(label(rule .. ' (') .. money.to_string(selection.cheapest, true) .. label(')'), label(rule),
+            label('1 copper under the lowest'))
     elseif selection.auto and selection.basis == 'paid' then
-        local paid = gsub(post_price.paid_words(), '^%l', strupper)
+        local paid = '1 copper under what buyers paid'
         return fact(label(paid .. ': nobody else lists it'), label(paid))
     elseif selection.historical_value or selection.auto then
         return fact(label('The usual price for this item'))
