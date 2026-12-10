@@ -175,8 +175,7 @@ end
 -- from pricing yours, and seldom gets in the way of a market that has really moved (half the usual price held 2% under
 -- back on 9 of 154 posts and changed nothing: post_price.py, L5, 2026-12-07); the ceiling off until chosen.
 M.FLOOR_CHOICES = {false, 50, 60, 70, 75, 80, 90}
-M.CEILING_CHOICES = {false, 150, 200, 300, 500}
-DEFAULT_FLOOR, DEFAULT_CEILING = 50, false
+DEFAULT_FLOOR = 50
 
 local function setting(name, default)
     local value = tp.account_data[name]
@@ -191,7 +190,8 @@ function M.floor_share()
 end
 
 function M.ceiling_share()
-    return setting('post_ceiling', DEFAULT_CEILING)
+    -- Legacy account settings may still contain the old 130% ceiling; ignore it.
+    return nil
 end
 
 -- The price the bounds give instead of candidate, and which set it ('floor' or 'ceiling'); nil when none applies.
@@ -205,13 +205,9 @@ function M.bounded(candidate, usual)
         return
     end
     local p, rule = candidate
-    local floor_pct, ceiling_pct = floor_share(), ceiling_share()
-    if usual and usual > 0 then
-        if floor_pct and p < usual * floor_pct / 100 then
-            p, rule = round(ceil(usual * floor_pct / 100)), 'floor'
-        elseif ceiling_pct and p > usual * ceiling_pct / 100 then
-            p, rule = round(floor(usual * ceiling_pct / 100)), 'ceiling'
-        end
+    local floor_pct = floor_share()
+    if usual and usual > 0 and floor_pct and p < usual * floor_pct / 100 then
+        p, rule = round(ceil(usual * floor_pct / 100)), 'floor'
     end
     if rule then
         return p, rule
