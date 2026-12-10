@@ -1009,10 +1009,15 @@ local methods = {
         end
     end,
 
-    OnDoubleClick = function(self)
+    OnDoubleClick = function(self, button)
         local rt = self.rt
+        -- WoW suppresses OnClick when OnDoubleClick fires. A row that cannot
+        -- expand must still perform its normal action on the second click.
+        if not self.expandable then
+            rt.OnClick(self, button)
+            return
+        end
         local expand = not rt.expanded[self.expandKey]
-
         rt.expanded[self.expandKey] = expand
         rt:UpdateRowInfo()
         rt:UpdateRows()
@@ -1279,9 +1284,6 @@ local methods = {
             self.isSorted = true
         end
 
-	    for _, row in pairs(self.rows) do
-		    row:Hide()
-	    end
         local rowIndex = 1 - FauxScrollFrame_GetOffset(self.scrollFrame)
         for _, v in ipairs(self.rowInfo) do
             if self.expanded[v.expandKey] then
@@ -1292,6 +1294,13 @@ local methods = {
             else
                 self:SetRowInfo(rowIndex, v.children[1].record, v.totalUnits, #v.children > 1 and v.totalPlayerUnits or 0, false, #v.children > 1, v.expandKey)
                 rowIndex = rowIndex + 1
+            end
+        end
+        -- Keep rows with data visible. Hiding every row during a periodic refresh can
+        -- cancel a mouse click held between MouseDown and MouseUp.
+        for i, row in pairs(self.rows) do
+            if i >= rowIndex then
+                row:Hide()
             end
         end
     end,
@@ -1563,6 +1572,27 @@ local function fit_rows(rt)
     end
     rt:ResizeColumns()
     rt:UpdateRows()
+end
+
+-- Change the height of every pooled row without rebuilding the listing.
+function methods:SetRowHeight(height)
+    height = max(18, min(36, tonumber(height) or self.ROW_HEIGHT))
+    if height == self.ROW_HEIGHT then
+        return
+    end
+    self.ROW_HEIGHT = height
+    for i, row in ipairs(self.all_rows or empty) do
+        row:SetHeight(height)
+        row:ClearAllPoints()
+        row:SetPoint('TOPLEFT', 0, -(HEAD_HEIGHT + HEAD_SPACE + (i - 1) * height))
+        row:SetPoint('TOPRIGHT', 0, -(HEAD_HEIGHT + HEAD_SPACE + (i - 1) * height))
+        for _, cell in ipairs(row.cells or empty) do
+            cell:SetHeight(height)
+        end
+    end
+    gui.slow_wheel(self.scrollBar, height)
+    fit_rows(self)
+    self:UpdateRows()
 end
 
 -- row_height: gui.TABLE_ROW, the one height of every main table (when not given too)

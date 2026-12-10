@@ -26,6 +26,9 @@ function event.LOADED()
 	restore_window()
 	gui.snap_hairlines() -- (one pixel at the window's own scale, now it has it)
 	account_data.background_opacity = gui.set_background_opacity(account_data.background_opacity)
+	if account_data.fullscreen then
+		set_fullscreen(true, true)
+	end
 	if register_options_panel then
 		register_options_panel()
 	end
@@ -55,6 +58,7 @@ local function max_size()
 end
 
 function save_window()
+	if account_data.fullscreen then return end
 	local window = account_data.window
 	window.width, window.height = frame:GetWidth(), frame:GetHeight()
 	local point, _, relative_point, x, y = frame:GetPoint(1)
@@ -102,6 +106,28 @@ function M.set_window_scale(scale)
 	gui.set_size(frame, bounded(MIN_WIDTH, max_width, frame:GetWidth()), bounded(MIN_HEIGHT, max_height, frame:GetHeight()))
 	save_window()
 	return scale
+end
+
+function M.set_fullscreen(enabled, force)
+	enabled = enabled and true or false
+	if account_data.fullscreen == enabled and not force then return end
+	if enabled then
+		save_window()
+		account_data.fullscreen = true
+		local width, height = max_size()
+		frame:ClearAllPoints()
+		frame:SetPoint('BOTTOMLEFT', UIParent, 'BOTTOMLEFT', 0, 0)
+		gui.set_size(frame, width, height)
+		frame:SetMovable(false)
+		frame:SetResizable(false)
+		if resize_grip then resize_grip:Hide() end
+	else
+		account_data.fullscreen = false
+		frame:SetMovable(true)
+		frame:SetResizable(true)
+		if resize_grip then resize_grip:Show() end
+		restore_window()
+	end
 end
 
 function M.restore_window()
@@ -684,6 +710,14 @@ do
             nil, {'How solid the window is, from 50% to 100%. Text and buttons stay solid.', '/prince opacity'}))
         local scale_minus, scale_value, scale_plus = stepper(row(parent, left_x, top_y - 46, 30, 'Scale',
             nil, {'The size of the whole window, from 70% to 150%.', '/prince scale'}))
+        local fullscreen_row = row(parent, left_x, top_y - 76, 30, 'Full screen', nil,
+            {'Fills the screen with the Trade Prince window. Turn it off to restore the previous size and position.'})
+        local fullscreen_switch = gui.switch(fullscreen_row)
+        fullscreen_switch:SetPoint('RIGHT', 0, 0)
+        fullscreen_switch.on_click = function()
+            set_fullscreen(not account_data.fullscreen)
+            refresh_settings()
+        end
         opacity_minus:SetScript('OnClick', function() set_background_opacity(account_data.background_opacity - .05) end)
         opacity_plus:SetScript('OnClick', function() set_background_opacity(account_data.background_opacity + .05) end)
         scale_minus:SetScript('OnClick', function() change_window_scale((account_data.scale or 1) - .05) end)
@@ -691,7 +725,7 @@ do
 
         -- left column: Posting, Buying and General (POSTING_TOP under the top, its last row ending
         -- POSTING_HEIGHT under its own top: Minimap button's, 272 down and 36 high; Auto Full scan's until 2026-11-30)
-        local POSTING_TOP, POSTING_HEIGHT = 84, 308
+        local POSTING_TOP, POSTING_HEIGHT = 114, 338
         local posting = CreateFrame('Frame', nil, parent)
         gui.set_size(posting, column, POSTING_HEIGHT)
         section(posting, 0, 0, 'Posting')
@@ -810,6 +844,7 @@ do
             scan_on_open_switch:SetChecked(scan_on_open())
             minimap_switch:SetChecked(account_data.minimap_button ~= false)
             sound_switch:SetChecked(account_data.sniper_sound and true or false)
+            fullscreen_switch:SetChecked(account_data.fullscreen == true)
         end
         tinsert(refresh_views, refresh_one)
 

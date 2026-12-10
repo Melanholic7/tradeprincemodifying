@@ -217,7 +217,19 @@ function M.alert()
     end
     last_alert = now
     if tp.account_data.sniper_sound then
-        PlaySound(SOUNDKIT.RAID_WARNING or 8959, 'Master')
+        -- Prefer the user's custom sound; fall back cleanly when no file is installed.
+        local played = false
+        if type(PlaySoundFile) == 'function' then
+            local ok, result = pcall(PlaySoundFile, 'Interface\\AddOns\\TradePrince\\sounds\\alert.ogg', 'Master')
+            played = ok and result and true or false
+            if not played then
+                ok, result = pcall(PlaySoundFile, 'Interface\\AddOns\\TradePrince\\sounds\\alert.mp3', 'Master')
+                played = ok and result and true or false
+            end
+        end
+        if not played then
+            PlaySound(SOUNDKIT.RAID_WARNING or 8959, 'Master')
+        end
     end
     if type(FlashClientIcon) == 'function' then
         FlashClientIcon()
