@@ -1489,6 +1489,9 @@ function M.apply_queue_undercut(amount)
         return false
     end
     keep_player_price()
+    set_buyout_selection()
+    set_bid_selection()
+    auto_selection, auto_bait = nil, nil
     set_unit_buyout_price(amount)
     if not selected_item.commodity and get_unit_start_price() >= amount then
         set_unit_start_price(0)
