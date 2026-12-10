@@ -1,0 +1,110 @@
+## Interface: 16001
+## Author: Peter Nistrup
+## Title: |cffffd100Trade Prince|r
+## Version: 0.12.4
+## Notes: Deals, selling and gold-making for WoW Forever. Its Professions and gear upgrades are parts of their own, below it.
+## IconTexture: Interface\AddOns\TradePrince\textures\icon.tga
+## AddonCompartmentFunc: TradePrince_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: TradePrince_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: TradePrince_OnAddonCompartmentLeave
+## Category: Auctions
+## OptionalDeps: DaylightUI, EllesmereUI, TradeSkillMaster
+## SavedVariables: TradePrinceDB
+
+libs\package.lua
+compat.lua
+
+main.lua
+util.lua
+control.lua
+color.lua
+gui\core.lua
+brand.lua
+frame.lua
+util\persistence.lua
+util\sort.lua
+util\money.lua
+util\log_rows.lua
+core\cache.lua
+util\info.lua
+core\history.lua
+core\scan_sales.lua
+core\api.lua
+core\market.lua
+core\tsm.lua
+core\price.lua
+core\post_price.lua
+core\results.lua
+core\ledger.lua
+core\own_sales.lua
+core\tries.lua
+core\deposits.lua
+core\owned.lua
+core\worth.lua
+core\posts.lua
+core\bug.lua
+core\session.lua
+core\guard.lua
+core\disenchant.lua
+core\disenchant_log.lua
+core\outcomes.lua
+core\held.lua
+core\mail_send.lua
+util\filter.lua
+util\completion.lua
+core\slash.lua
+core\scan.lua
+util\scan.lua
+core\tooltip.lua
+core\tooltip_block.lua
+core\shortcut.lua
+core\deal_rule.lua
+core\item_facts.lua
+
+gui\listing.lua
+gui\chart.lua
+gui\auction_listing.lua
+gui\item_listing.lua
+gui\buy_bar.lua
+gui\sheet.lua
+
+tabs\search\core.lua
+tabs\search\results.lua
+tabs\search\saved.lua
+tabs\search\filter.lua
+tabs\search\frame.lua
+tabs\search\quick.lua
+tabs\search\suggest.lua
+tabs\search\builder.lua
+tabs\search\recipe.lua
+tabs\search\crate.lua
+
+tabs\deals\core.lua
+tabs\deals\frame.lua
+tabs\deals\deal_log.lua
+
+tabs\sell\core.lua
+tabs\sell\frame.lua
+tabs\sell\outlets.lua
+tabs\sell\rules.lua
+tabs\sell\post_all.lua
+
+tabs\auctions\core.lua
+tabs\auctions\frame.lua
+
+tabs\bids\core.lua
+tabs\bids\frame.lua
+
+tabs\results\frame.lua
+
+
+
+gui\settings.lua
+gui\mailbox.lua
+welcome.lua
+
+
+gamepad.lua
+
+
+

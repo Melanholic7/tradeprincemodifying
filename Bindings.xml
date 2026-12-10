@@ -1,0 +1,29 @@
+<Bindings>
+	<Binding name="TRADEPRINCE_BUY" category="BINDING_HEADER_TRADEPRINCE">
+		TradePrince_RunKey("buy")
+	</Binding>
+	<Binding name="TRADEPRINCE_CONFIRM" category="BINDING_HEADER_TRADEPRINCE">
+		TradePrince_RunKey("confirm")
+	</Binding>
+	<Binding name="TRADEPRINCE_CANCEL" category="BINDING_HEADER_TRADEPRINCE">
+		TradePrince_RunKey("cancel")
+	</Binding>
+	<Binding name="TRADEPRINCE_BUY_OR_CONFIRM" category="BINDING_HEADER_TRADEPRINCE">
+		TradePrince_RunKey("buy_or_confirm")
+	</Binding>
+	<Binding name="TRADEPRINCE_NEXT_DEAL" category="BINDING_HEADER_TRADEPRINCE">
+		TradePrince_RunKey("next_deal")
+	</Binding>
+	<Binding name="TRADEPRINCE_PREVIOUS_DEAL" category="BINDING_HEADER_TRADEPRINCE">
+		TradePrince_RunKey("previous_deal")
+	</Binding>
+	<Binding name="TRADEPRINCE_POST" category="BINDING_HEADER_TRADEPRINCE">
+		TradePrince_RunKey("post")
+	</Binding>
+	<Binding name="TRADEPRINCE_CANCEL_UNDERCUT" category="BINDING_HEADER_TRADEPRINCE">
+		TradePrince_RunKey("cancel_undercut")
+	</Binding>
+	<Binding name="TRADEPRINCE_CANCEL_SHOWN" category="BINDING_HEADER_TRADEPRINCE">
+		TradePrince_RunKey("cancel_shown")
+	</Binding>
+</Bindings>
